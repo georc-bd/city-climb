@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City Climb: where does your city lead?</title>
+<meta name="description" content="Go to the nearest bigger city. Then the next. See where the path from your city ends.">
+<meta property="og:title" content="City Climb: where does your city lead?"><meta property="og:description" content="Go to the nearest bigger city, then repeat. 97 of every 100 paths pass through one city.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/600.css">
+<style>
+:root{--cloth:#9C1C33;--deep:#7A0F24;--thread:#FFC53D;--pale:#FBE0DB}
+*{box-sizing:border-box}body{margin:0;background:var(--cloth);color:#fff;font:400 16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1140px;margin:0 auto;padding:20px 18px 44px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}header img{width:84px;height:auto}
+h1{font-size:clamp(28px,5vw,48px);line-height:1.06;margin:0;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.rule{margin:8px 0 0;color:var(--pale);font-size:18px;max-width:46ch}
+.main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px 44px;margin-top:20px;align-items:start}
+canvas{width:100%;aspect-ratio:1/1;display:block;touch-action:pan-y;cursor:grab}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:5px}.pick{position:relative}
+input{width:100%;font:inherit;font-size:18px;color:#3A0711;background:#fff;border:0;border-radius:6px;padding:12px}
+#opts{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:#fff;color:#3A0711;border-radius:6px;max-height:270px;overflow:auto;box-shadow:0 8px 24px #3A071166}
+#opts li{padding:10px;border-radius:4px;cursor:pointer}#opts li[aria-selected=true],#opts li:hover{background:#FFE7AE}#opts span{color:#7C4650}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+button{font:600 15px "IBM Plex Sans",sans-serif;cursor:pointer;border-radius:6px;min-height:44px;padding:0 14px;color:#fff;background:transparent;border:1.5px dashed var(--pale)}
+button:hover{background:var(--deep)}#go{background:var(--thread);color:#3A0711;border:0}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#say{font-size:clamp(20px,2.3vw,26px);line-height:1.28;font-weight:600;margin:22px 0 10px;text-wrap:pretty}
+#steps{list-style:none;margin:0;padding:0}#steps li{display:grid;grid-template-columns:18px 1fr auto;gap:0 12px;padding:7px 0;align-items:baseline;opacity:.4;transition:opacity .3s}
+#steps li.on{opacity:1}#steps i{width:12px;height:12px;border-radius:50%;background:#fff;align-self:center}#steps li.big i{background:var(--thread)}#steps b{font-weight:600;font-size:17px}
+#steps small{display:block;font-size:14px;color:var(--pale)}#steps em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--pale);white-space:nowrap}
+.notes{max-width:70ch;color:var(--pale);font-size:15px;margin-top:34px;border-top:2px dashed var(--pale);padding-top:16px}.notes h2{color:#fff;font-size:21px;margin:0 0 6px}.notes a{color:#fff}
+@media(max-width:780px){.main{grid-template-columns:minmax(0,1fr)}.side{display:contents}.pick{order:1}.map{order:2}#res{order:3}#say{margin-top:0}header img{width:64px}.rule{font-size:16px}}
+</style></head><body><div class="wrap">
+<header><div><h1>Where does your city lead?</h1><p class="rule">Go to the nearest bigger city. From there, go to the next bigger one. Keep climbing until no city is bigger.</p></div><img src="georc-logo.png" alt="GEORC"></header>
+<div class="main">
+<div class="map"><canvas id="c" role="img" aria-label="Globe with the path from the chosen city, drawn as stitches"></canvas></div>
+<div class="side"><div class="pick"><label for="q">Start from</label><input id="q" type="text" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="opts"><ul id="opts" role="listbox" hidden></ul><div class="try" id="try"></div></div>
+<div id="res"><p id="say" aria-live="polite"></p><ol id="steps"></ol><div class="try"><button id="go">Climb again</button><button id="all" aria-pressed="false">Show every path</button></div></div></div></div>
+<div class="notes"><h2>Why almost every path meets in Dhaka</h2><p>The UN counts Jakarta as the largest city on Earth, with 41.9 million people in 2025, and Dhaka as the second, with 36.6 million. A path can only end in Jakarta. For most of the world, the last bigger city before it is Dhaka. Out of 4,588 starting cities here, 4,455 pass through Dhaka: 97 in every 100. Most of the others start in Indonesia, Australia or the Pacific.</p>
+<p>This is a game of geography, not a travel route. The result depends on how a city is counted. The 100 largest use the UN's built-up area method, which ignores city limits. Smaller cities use GeoNames figures, which often follow city limits, so their early steps are less certain. Distances are straight lines over the globe.</p>
+<p>Sources: United Nations, Department of Economic and Social Affairs, Population Division (2025), <a href="https://population.un.org/wup/">World Urbanization Prospects: The 2025 Revision</a>, CC BY 3.0 IGO. <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0. Land from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The stitch pattern is inspired by nakshi kantha, the embroidered quilts of Bangladesh. Made by <a href="https://www.facebook.com/georc.bd">GEORC</a>.</p></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script src="data.js"></script><script src="globe.js"></script>
+<script>
+const $=i=>document.getElementById(i),plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),key=i=>plain(C[i][0]).replace(/[^a-z0-9]+/g,'-')+'-'+C[i][1].toLowerCase(),find=k=>C.findIndex((c,i)=>key(i)===k);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,num=n=>n.toLocaleString('en');
+let start=find(location.hash.slice(1));if(start<0)start=find('london-gb');
+let path=[],at=0,raf=0,all=false,view={center:[60,20],zoom:1};
+const pop=c=>c[4]===4283?'under 4.3 million people':c[4]>=1000?(c[4]/1000).toFixed(1)+' million people':num(c[4]*1000)+' people';
+function paint(){const cv=$('c'),W=cv.clientWidth,dp=Math.min(2,devicePixelRatio||1),n=Math.round(W*dp);if(cv.width!==n)cv.width=cv.height=n;const x=cv.getContext('2d');x.clearRect(0,0,n,n);
+ x.save();Climb.draw(x,n/2,n/2,n*.485,{...view,path:all?null:path,at,all:all?1:0,mark:all?1:null,font:13*dp,bounds:[0,0,n,n]});x.restore()}
+function steps(){const h=Math.floor(at+1e-6);[...$('steps').children].forEach((l,k)=>l.classList.toggle('on',k<=h))}
+function play(){cancelAnimationFrame(raf);setAll(false);const t0=performance.now(),hop=path.length>8?900:1250,end=path.length-1;if(calm){at=end;finish();return}
+ const f=t=>{const e=(t-t0-500)/hop;at=Math.max(0,Math.min(end,e));Object.assign(view,Climb.cam(path,at));paint();steps();if(e<end)raf=requestAnimationFrame(f);else settle()};raf=requestAnimationFrame(f)}
+function finish(){view={center:Climb.pt(1),zoom:1};paint();steps()}
+function settle(){const a={...view},t0=performance.now();const g=d3.geoInterpolate(a.center,Climb.pt(path[Math.max(0,path.length-3)]));const f=t=>{const u=Climb.smooth((t-t0)/1500);view={center:g(u),zoom:a.zoom+(1-a.zoom)*u};paint();if(u<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function setAll(v){all=v;$('all').setAttribute('aria-pressed',v);$('all').textContent=v?'Hide every path':'Show every path'}
+function choose(i){start=i;$('q').value=C[i][0]+', '+CN[C[i][1]];close();try{history.replaceState(null,'','#'+key(i))}catch(e){}
+ path=Climb.chain(i);const n=path.length-1,km=path.reduce((s,k)=>s+C[k][6],0),via=path.includes(1)&&i!==1;
+ $('say').textContent=n===0?'Jakarta is the top. No city on Earth is bigger.':i===1?'Dhaka is one step from the top: only Jakarta is bigger.':C[i][0]+' reaches Jakarta in '+n+(n===1?' step':' steps')+', '+num(km)+' km'+(via?', by way of Dhaka.':', without passing Dhaka.');
+ $('steps').innerHTML='';path.forEach((k,j)=>{const li=document.createElement('li'),m=document.createElement('i'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small'),e=document.createElement('em');if(k<2)li.className='big';b.textContent=C[k][0];s.textContent=CN[C[k][1]]+', '+pop(C[k]);e.textContent=j?'+ '+num(C[path[j-1]][6])+' km':'';d.append(b,s);li.append(m,d,e);$('steps').append(li)});play()}
+$('go').onclick=()=>choose(start);$('all').onclick=()=>{cancelAnimationFrame(raf);setAll(!all);view=all?{center:[75,22],zoom:1}:view;at=path.length-1;paint();steps()};
+['new-york-us','nairobi-ke','sylhet-bd','sydney-au'].forEach(k=>{const i=find(k);if(i<0)return;const b=document.createElement('button');b.textContent=C[i][0];b.onclick=()=>choose(i);$('try').append(b)});
+const q=$('q'),op=$('opts');let hits=[],sel=0;
+function close(){op.hidden=true;q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')}
+const PN=C.map(c=>plain(c[0]));
+function list(){const s=plain(q.value.trim());hits=[];if(s){for(let i=0;i<C.length&&hits.length<8;i++)if(PN[i].startsWith(s))hits.push(i);for(let i=0;i<C.length&&hits.length<8;i++)if(!PN[i].startsWith(s)&&(PN[i]+' '+plain(CN[C[i][1]])).includes(s))hits.push(i)}else hits=[...Array(8).keys()];
+ sel=Math.max(0,Math.min(sel,hits.length-1));op.innerHTML='';if(!hits.length){const li=document.createElement('li');li.textContent='No match. Try a larger city nearby.';op.append(li)}
+ hits.forEach((c,i)=>{const li=document.createElement('li'),s=document.createElement('span');li.id='o'+i;li.setAttribute('role','option');li.setAttribute('aria-selected',i===sel);li.textContent=C[c][0]+' ';s.textContent=CN[C[c][1]];li.append(s);li.onmousedown=e=>{e.preventDefault();choose(c);q.blur()};op.append(li)});op.hidden=false;q.setAttribute('aria-expanded','true');q.setAttribute('aria-activedescendant','o'+sel)}
+q.onfocus=()=>{q.value='';sel=0;list()};q.oninput=()=>{sel=0;list()};q.onblur=()=>{close();q.value=C[start][0]+', '+CN[C[start][1]]};
+q.onkeydown=e=>{if(e.key==='ArrowDown'){sel++;list();e.preventDefault()}else if(e.key==='ArrowUp'){sel--;list();e.preventDefault()}else if(e.key==='Enter'&&hits.length){choose(hits[sel]);q.blur()}else if(e.key==='Escape')q.blur()};
+let drag=null;const cv=$('c');cv.onpointerdown=e=>{cancelAnimationFrame(raf);if(!all){at=path.length-1;steps()}drag=[e.clientX,e.clientY,...view.center];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;const k=115/(cv.clientWidth/2)/view.zoom*.5;view.center=[drag[2]-(e.clientX-drag[0])*k,Math.max(-80,Math.min(80,drag[3]+(e.clientY-drag[1])*k))];paint()};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+addEventListener('hashchange',()=>{const i=find(location.hash.slice(1));if(i>=0&&i!==start)choose(i)});addEventListener('resize',paint);choose(start);if(document.fonts)document.fonts.load('600 16px "IBM Plex Sans"').then(paint);
+</script></body></html>
